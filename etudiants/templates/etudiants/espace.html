@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Espace Étudiant{% endblock %}
+
+{% block content %}
+
+<!-- Status Banner -->
+{% if etudiant and etudiant.formation %}
+<div class="alert alert-success">
+  ✅ Vous êtes inscrit à : <strong>{{ etudiant.formation.titre }}</strong> — {{ etudiant.formation.duree }}h — {{ etudiant.formation.prix }} MAD
+  &nbsp;|&nbsp;
+  <a href="/desinscrire/" style="color: inherit; font-weight:600; text-decoration:underline;">Se désinscrire</a>
+</div>
+{% else %}
+<div class="alert alert-info">
+  ℹ Vous n'êtes inscrit à aucune formation. Choisissez-en une ci-dessous.
+</div>
+{% endif %}
+
+{% if message %}
+<div class="alert alert-warning">⚠ {{ message }}</div>
+{% endif %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <div class="page-title">Espace Étudiant</div>
+    <div class="page-subtitle">Consultez et rejoignez les formations disponibles</div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Formations disponibles</div>
+    <div class="stat-value" style="color: var(--accent)">{{ formations|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Mon statut</div>
+    <div class="stat-value" style="font-size:1rem; padding-top:0.5rem">
+      {% if etudiant and etudiant.formation %}
+        <span style="color:var(--success)">✅ Inscrit</span>
+      {% else %}
+        <span style="color:var(--text-muted)">Non inscrit</span>
+      {% endif %}
+    </div>
+  </div>
+  {% if etudiant and etudiant.formation %}
+  <div class="stat-card">
+    <div class="stat-label">Ma formation</div>
+    <div class="stat-value" style="font-size:0.95rem; padding-top:0.4rem; color:var(--success)">{{ etudiant.formation.titre }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Formations Table -->
+<div class="card">
+  {% if formations %}
+  <table>
+    <thead>
+      <tr>
+        <th>Formation</th>
+        <th>Durée</th>
+        <th>Prix</th>
+        <th>Statut</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in formations %}
+      <tr>
+        <td>
+          <strong>{{ f.titre }}</strong>
+        </td>
+        <td>
+          <span style="background:rgba(108,99,255,0.15); color:var(--accent); padding:0.25rem 0.7rem; border-radius:20px; font-size:0.82rem;">
+            {{ f.duree }}h
+          </span>
+        </td>
+        <td>
+          <span style="color:var(--text-muted)">{{ f.prix }} MAD</span>
+        </td>
+        <td>
+          {% if etudiant and etudiant.formation and etudiant.formation.id == f.id %}
+            <span style="background:rgba(34,211,165,0.15); color:var(--success); padding:0.25rem 0.8rem; border-radius:20px; font-size:0.82rem; font-weight:600;">
+              ✅ Inscrit
+            </span>
+          {% else %}
+            <span style="background:var(--surface2); color:var(--text-muted); padding:0.25rem 0.8rem; border-radius:20px; font-size:0.82rem;">
+              Disponible
+            </span>
+          {% endif %}
+        </td>
+        <td>
+          {% if etudiant and etudiant.formation and etudiant.formation.id == f.id %}
+            <!-- Déjà inscrit ici -->
+            <a href="/desinscrire/" class="btn btn-danger" style="font-size:0.8rem;">
+              ✕ Se désinscrire
+            </a>
+          {% elif etudiant and etudiant.formation %}
+            <!-- Inscrit ailleurs -->
+            <a href="/inscrire/{{ f.id }}/" class="btn btn-warning" style="font-size:0.8rem;"
+               onclick="return confirm('Vous êtes déjà inscrit à \'{{ etudiant.formation.titre }}\'. Voulez-vous changer pour \'{{ f.titre }}\' ?')">
+              🔄 Changer
+            </a>
+          {% else %}
+            <!-- Pas inscrit -->
+            <a href="/inscrire/{{ f.id }}/" class="btn btn-success" style="font-size:0.8rem;">
+              ➕ S'inscrire
+            </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📭</div>
+    <p>Aucune formation disponible pour le moment.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
